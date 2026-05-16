@@ -42,7 +42,7 @@ public class LeadWorkflowController {
     @PostMapping("/submit")
     public ResponseEntity<Map<String, String>> submitLead(@Valid @RequestBody LeadRequest lead) {
         try {
-            EnrichedCompanyData data = enrichmentService.enrich(lead.companyName(), lead.companyWebsite());
+            EnrichedCompanyData data = enrichmentService.enrich(lead.companyName(), lead.companyWebsite(), lead.notes());
             Path reportPath = reportPdfService.generate(lead, data, Path.of(appProperties.reportsDir()));
             emailService.sendReport(lead.email(), lead.name(), lead.companyName(), reportPath);
             googleWorkspaceService.appendLead(lead, "SENT");

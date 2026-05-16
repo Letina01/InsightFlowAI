@@ -3,57 +3,200 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InsightFlowAI - Lead Intake</title>
+    <title>InsightFlowAI - AI Business Audit</title>
     <style>
-        :root { font-family: Arial, sans-serif; }
-        body { margin: 0; background: #f4f6f8; color: #1f2937; }
-        .container { max-width: 760px; margin: 40px auto; background: #fff; padding: 24px; border: 1px solid #e5e7eb; }
-        h1 { margin: 0 0 8px; font-size: 26px; }
-        p { margin: 0 0 18px; color: #4b5563; }
-        label { display: block; margin: 12px 0 6px; font-size: 14px; }
-        input, textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; font-size: 14px; box-sizing: border-box; }
-        textarea { min-height: 100px; resize: vertical; }
-        .error { color: #b91c1c; font-size: 12px; margin-top: 4px; }
-        button { margin-top: 16px; background: #111827; color: #fff; border: none; padding: 11px 16px; cursor: pointer; }
-        .status { margin-top: 18px; padding: 12px; border: 1px solid; font-size: 14px; }
-        .ok { border-color: #15803d; color: #166534; background: #f0fdf4; }
-        .bad { border-color: #b91c1c; color: #991b1b; background: #fef2f2; }
-        code { background: #f3f4f6; padding: 1px 5px; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, Segoe UI, Arial, sans-serif;
+            color: #0f172a;
+            background:
+                    radial-gradient(circle at 10% 0%, #e0e7ff 0, #eef2ff 26%, #f8fafc 62%),
+                    #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .shell {
+            width: 100%;
+            max-width: 860px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 18px 50px rgba(15, 23, 42, 0.1);
+            padding: 28px;
+        }
+        .eyebrow {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .2px;
+            color: #1d4ed8;
+            background: #dbeafe;
+            padding: 6px 10px;
+            margin-bottom: 14px;
+        }
+        h1 { margin: 0; font-size: 30px; line-height: 1.2; }
+        .sub { margin-top: 10px; color: #475569; line-height: 1.5; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+        .full { grid-column: 1 / -1; }
+        label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #334155; }
+        input, textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        input:focus, textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px #dbeafe; }
+        textarea { min-height: 110px; resize: vertical; }
+        .error { color: #dc2626; font-size: 12px; margin-top: 5px; }
+        .actions { margin-top: 18px; display: flex; align-items: center; gap: 10px; }
+        button {
+            border: 0;
+            background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+            color: #fff;
+            font-weight: 600;
+            padding: 12px 16px;
+            cursor: pointer;
+        }
+        button:disabled { opacity: .7; cursor: wait; }
+        .micro { font-size: 12px; color: #64748b; }
+        .status {
+            margin-top: 16px;
+            padding: 12px;
+            border: 1px solid;
+            font-size: 14px;
+        }
+        .ok { border-color: #22c55e; color: #166534; background: #f0fdf4; }
+        .bad { border-color: #ef4444; color: #991b1b; background: #fef2f2; }
+        .code { background: #f1f5f9; padding: 1px 5px; }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 40;
+        }
+        .overlay.show { display: flex; }
+        .progress-card {
+            width: min(520px, calc(100vw - 32px));
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 22px;
+        }
+        .progress-head { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+        .progress-note { color: #475569; margin-bottom: 16px; }
+        .spinner {
+            width: 24px; height: 24px; border: 3px solid #cbd5e1; border-top-color: #2563eb;
+            border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 14px;
+        }
+        .steps { margin: 0; padding-left: 18px; color: #334155; font-size: 14px; line-height: 1.6; }
+        .steps li.active { color: #1d4ed8; font-weight: 600; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 700px) {
+            .grid { grid-template-columns: 1fr; }
+            h1 { font-size: 24px; }
+            .shell { padding: 20px; }
+        }
     </style>
 </head>
 <body>
-<div class="container">
-    <h1>Lead Intake</h1>
-    <p>Submit a prospect and auto-run enrichment, report generation, and email dispatch.</p>
+<div class="shell">
+    <span class="eyebrow">InsightFlowAI</span>
+    <h1>AI-Powered Business Intelligence Audit</h1>
+    <p class="sub">Receive a personalized AI-generated growth and automation report for your business.</p>
 
-    <form method="post" th:action="@{/submit-form}" th:object="${lead}">
-        <label for="name">Name</label>
-        <input id="name" type="text" th:field="*{name}" placeholder="Jane Doe">
-        <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+    <form id="leadForm" method="post" th:action="@{/submit-form}" th:object="${lead}">
+        <div class="grid">
+            <div>
+                <label for="name">Name</label>
+                <input id="name" type="text" th:field="*{name}" placeholder="Jane Doe">
+                <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
 
-        <label for="email">Email</label>
-        <input id="email" type="email" th:field="*{email}" placeholder="jane@company.com">
-        <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            <div>
+                <label for="email">Email</label>
+                <input id="email" type="email" th:field="*{email}" placeholder="jane@company.com">
+                <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
 
-        <label for="companyName">Company Name</label>
-        <input id="companyName" type="text" th:field="*{companyName}" placeholder="Acme Labs">
-        <div class="error" th:if="${#fields.hasErrors('companyName')}" th:errors="*{companyName}"></div>
+            <div>
+                <label for="companyName">Company Name</label>
+                <input id="companyName" type="text" th:field="*{companyName}" placeholder="Acme Labs">
+                <div class="error" th:if="${#fields.hasErrors('companyName')}" th:errors="*{companyName}"></div>
+            </div>
 
-        <label for="companyWebsite">Company Website</label>
-        <input id="companyWebsite" type="text" th:field="*{companyWebsite}" placeholder="acme.com">
-        <div class="error" th:if="${#fields.hasErrors('companyWebsite')}" th:errors="*{companyWebsite}"></div>
+            <div>
+                <label for="companyWebsite">Company Website</label>
+                <input id="companyWebsite" type="text" th:field="*{companyWebsite}" placeholder="acme.com">
+                <div class="error" th:if="${#fields.hasErrors('companyWebsite')}" th:errors="*{companyWebsite}"></div>
+            </div>
 
-        <label for="notes">Notes (optional)</label>
-        <textarea id="notes" th:field="*{notes}" placeholder="Any context or goals"></textarea>
+            <div class="full">
+                <label for="notes">Business Goal / Notes (optional)</label>
+                <textarea id="notes" th:field="*{notes}" placeholder="Example: improve onboarding conversion, automate lead follow-ups, increase SEO traffic"></textarea>
+            </div>
+        </div>
 
-        <button type="submit">Run Automated Workflow</button>
+        <div class="actions">
+            <button id="submitBtn" type="submit">Generate AI Audit Report</button>
+            <span class="micro">Typical delivery time: 15-45 seconds</span>
+        </div>
     </form>
 
     <div th:if="${status}" class="status" th:classappend="${status == 'success'} ? ' ok' : ' bad'">
-        <div><strong th:text="${status == 'success'} ? 'Workflow Completed' : 'Workflow Failed'"></strong></div>
+        <div><strong th:text="${status == 'success'} ? 'Audit Delivered Successfully' : 'Workflow Could Not Complete'"></strong></div>
         <div th:text="${message}"></div>
-        <div th:if="${reportPath != null and !#strings.isEmpty(reportPath)}">Report: <code th:text="${reportPath}"></code></div>
+        <div th:if="${reportPath != null and !#strings.isEmpty(reportPath)}">Saved report: <span class="code" th:text="${reportPath}"></span></div>
     </div>
 </div>
+
+<div id="overlay" class="overlay">
+    <div class="progress-card">
+        <div class="spinner"></div>
+        <div class="progress-head">Processing Your AI Audit</div>
+        <div class="progress-note">Please keep this tab open while we complete the workflow.</div>
+        <ol id="steps" class="steps">
+            <li class="active">Validating lead...</li>
+            <li>Researching company...</li>
+            <li>Generating AI insights...</li>
+            <li>Creating PDF report...</li>
+            <li>Sending email...</li>
+        </ol>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('leadForm');
+    const overlay = document.getElementById('overlay');
+    const submitBtn = document.getElementById('submitBtn');
+    const steps = Array.from(document.querySelectorAll('#steps li'));
+    let timer = null;
+
+    function rotateSteps() {
+        let idx = 0;
+        timer = setInterval(() => {
+            steps.forEach((el, i) => el.classList.toggle('active', i === idx));
+            idx = Math.min(idx + 1, steps.length - 1);
+        }, 1100);
+    }
+
+    form.addEventListener('submit', () => {
+        submitBtn.disabled = true;
+        overlay.classList.add('show');
+        rotateSteps();
+    });
+
+    window.addEventListener('pageshow', () => {
+        if (timer) clearInterval(timer);
+        overlay.classList.remove('show');
+        submitBtn.disabled = false;
+    });
+</script>
 </body>
 </html>

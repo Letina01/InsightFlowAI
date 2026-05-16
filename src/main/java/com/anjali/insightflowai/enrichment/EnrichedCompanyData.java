@@ -9,7 +9,9 @@ public record EnrichedCompanyData(
         String location,
         String employeeRange,
         String yearlyRevenueHint,
+        int aiReadinessScore,
         List<String> keySignals,
-        List<String> auditRecommendations
+        List<String> auditRecommendations,
+        List<String> growthOpportunities
 ) {
 }

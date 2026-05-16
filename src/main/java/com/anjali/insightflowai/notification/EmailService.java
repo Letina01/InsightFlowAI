@@ -25,17 +25,48 @@ public class EmailService {
             MimeMessageHelper helper = new MimeMessageHelper(message, true);
             helper.setFrom(fromEmail);
             helper.setTo(toEmail);
-            helper.setSubject("Your Personalized " + companyName + " Audit Report");
-            helper.setText(
-                    "Hi " + recipientName + ",\n\n" +
-                            "Thanks for submitting your details. Attached is your personalized audit report for " + companyName + ".\n\n" +
-                            "Regards,\nInsightFlowAI",
-                    false
-            );
+            helper.setSubject("Your AI Business Intelligence Audit for " + companyName);
+            helper.setText(buildHtmlEmail(recipientName, companyName), true);
             helper.addAttachment(reportPath.getFileName().toString(), new FileSystemResource(reportPath));
             mailSender.send(message);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to send email with report", e);
         }
+    }
+
+    private String buildHtmlEmail(String recipientName, String companyName) {
+        return """
+                <html>
+                <body style="margin:0;background:#f3f5f9;font-family:Arial,sans-serif;color:#111827;">
+                  <table width="100%%" cellpadding="0" cellspacing="0" style="padding:24px 12px;">
+                    <tr><td align="center">
+                      <table width="640" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border:1px solid #e5e7eb;">
+                        <tr>
+                          <td style="padding:20px 24px;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#ffffff;">
+                            <div style="font-size:18px;font-weight:700;">InsightFlowAI</div>
+                            <div style="font-size:12px;opacity:.9;">AI-Powered Business Intelligence Audit</div>
+                          </td>
+                        </tr>
+                        <tr><td style="padding:24px;">
+                          <p style="margin:0 0 12px;">Hi %s,</p>
+                          <p style="margin:0 0 12px;line-height:1.55;">
+                            Thank you for submitting your company details. Your personalized intelligence audit for
+                            <strong>%s</strong> is attached.
+                          </p>
+                          <p style="margin:0 0 12px;line-height:1.55;">
+                            The report includes executive insights, AI readiness scoring, website and conversion observations,
+                            and practical automation opportunities tailored to your business context.
+                          </p>
+                          <p style="margin:0;line-height:1.55;">
+                            Regards,<br/>
+                            <strong>InsightFlowAI Team</strong>
+                          </p>
+                        </td></tr>
+                      </table>
+                    </td></tr>
+                  </table>
+                </body>
+                </html>
+                """.formatted(recipientName, companyName);
     }
 }

@@ -24,7 +24,7 @@ public class CompanyEnrichmentService {
         this.webClient = WebClient.builder().build();
     }
 
-    public EnrichedCompanyData enrich(String companyName, String websiteRaw) {
+    public EnrichedCompanyData enrich(String companyName, String websiteRaw, String notes) {
         String normalized = normalizeWebsite(websiteRaw);
         String domain = URI.create(normalized).getHost();
 
@@ -45,8 +45,13 @@ public class CompanyEnrichmentService {
             signals.add("Primary location signal: " + location);
         }
 
-        List<String> recs = buildRecommendations(industry, summary);
-        return new EnrichedCompanyData(domain, summary, industry, location, employees, revenueHint, signals, recs);
+        List<String> recs = buildRecommendations(industry, summary, notes, companyName);
+        List<String> growthOpportunities = buildGrowthOpportunities(industry, summary, notes);
+        int readinessScore = calculateAiReadinessScore(summary, notes, employees);
+
+        return new EnrichedCompanyData(
+                domain, summary, industry, location, employees, revenueHint, readinessScore, signals, recs, growthOpportunities
+        );
     }
 
     private Map<String, Object> fetchClearbit(String domain) {
@@ -96,13 +101,53 @@ public class CompanyEnrichmentService {
         return "General B2B Services";
     }
 
-    private List<String> buildRecommendations(String industry, String summary) {
-        return List.of(
-                "Tighten homepage message to industry-specific outcomes for " + industry + " buyers.",
-                "Publish one benchmark-style case study mapped to a measurable KPI.",
-                "Add a high-intent CTA and reduce friction in top-of-funnel conversion steps.",
-                "Use a personalized follow-up sequence anchored in this insight: " + summary
-        );
+    private List<String> buildRecommendations(String industry, String summary, String notes, String companyName) {
+        String normalizedNotes = notes == null ? "" : notes.toLowerCase(Locale.ROOT);
+        List<String> recommendations = new ArrayList<>();
+
+        recommendations.add("Refine homepage hero value proposition to target " + industry +
+                " decision-makers with one measurable outcome above the fold.");
+        recommendations.add("Add an intent-based CTA sequence for " + companyName +
+                ": discovery call, audit request, and proof asset follow-up.");
+
+        if (normalizedNotes.contains("onboarding")) {
+            recommendations.add("Shorten onboarding handoff with a 3-step guided checklist and behavior-triggered reminder emails.");
+        } else {
+            recommendations.add("Introduce lifecycle onboarding emails segmented by role and funnel stage to lift activation.");
+        }
+
+        if (normalizedNotes.contains("seo") || normalizedNotes.contains("content")) {
+            recommendations.add("Create cluster content around high-intent keywords and tie each article to one conversion CTA.");
+        } else {
+            recommendations.add("Publish two industry proof pieces per month: one benchmark brief and one customer win narrative.");
+        }
+
+        recommendations.add("Use this company narrative in outbound copy for relevance: " + summary);
+        return recommendations;
+    }
+
+    private List<String> buildGrowthOpportunities(String industry, String summary, String notes) {
+        String normalizedNotes = notes == null ? "" : notes.toLowerCase(Locale.ROOT);
+        List<String> opportunities = new ArrayList<>();
+        opportunities.add("AI lead qualification using scoring rules tailored to " + industry + " intent patterns.");
+        opportunities.add("Website CTA experiments with message variants tied to the public narrative: " + summary);
+        opportunities.add("Automated follow-up workflows that trigger by page intent, form context, and response latency.");
+        if (normalizedNotes.contains("automation") || normalizedNotes.contains("workflow")) {
+            opportunities.add("Prioritize CRM-to-email orchestration to remove manual prospect handoffs.");
+        } else {
+            opportunities.add("Deploy a lightweight conversational assistant for lead routing and meeting qualification.");
+        }
+        return opportunities;
+    }
+
+    private int calculateAiReadinessScore(String summary, String notes, String employees) {
+        int score = 58;
+        String combined = (summary + " " + (notes == null ? "" : notes)).toLowerCase(Locale.ROOT);
+        if (combined.contains("automation")) score += 10;
+        if (combined.contains("platform") || combined.contains("saas") || combined.contains("software")) score += 8;
+        if (!"Unknown".equalsIgnoreCase(employees)) score += 6;
+        if (combined.contains("data") || combined.contains("analytics") || combined.contains("ai")) score += 8;
+        return Math.min(score, 92);
     }
 
     private String textOrFallback(Object primary, String fallback) {
