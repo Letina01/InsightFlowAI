@@ -1,0 +1,30 @@
+SimplifIQ Assessment - Reflection
+
+Assumptions
+- Lead submission arrives as a JSON payload over HTTP.
+- Public company data can be partially retrieved via Clearbit and/or website metadata.
+- SMTP credentials are available through environment variables.
+- Bonus integrations are optional and should not block core workflow.
+
+Engineering Decisions
+- Chose Spring Boot for speed, structure, and maintainability in a production-like backend.
+- Kept orchestration in a single workflow controller for prototype clarity.
+- Implemented enrichment fallbacks (API -> scrape -> deterministic inference) to handle missing data.
+- Used OpenPDF to generate a professional, structured report artifact.
+- Added configurable integrations and feature flags for Sheets/Drive to avoid hard dependencies.
+
+Tradeoffs
+- Used synchronous orchestration to keep setup simple and demo-friendly.
+- Clearbit API can be rate-limited or unavailable; fallback quality varies by website content.
+- Google Drive upload was left as a documented integration hook to keep core workflow stable under time constraints.
+
+Failure Handling
+- Main workflow catches end-to-end failures and returns a clear failed response.
+- Bonus integrations are best-effort and do not interrupt report generation or email.
+- Validation constraints prevent malformed lead input from entering the workflow.
+
+What I Would Improve Next
+- Move orchestration to async job queue (e.g., RabbitMQ/Kafka + workers).
+- Add retries/circuit breaker for enrichment and email providers.
+- Implement full Google Drive multipart upload and service-account auth flow.
+- Add richer AI summarization and domain-specific recommendations with model-backed prompting.

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightFlowAI - Lead Intake</title>
+    <style>
+        :root { font-family: Arial, sans-serif; }
+        body { margin: 0; background: #f4f6f8; color: #1f2937; }
+        .container { max-width: 760px; margin: 40px auto; background: #fff; padding: 24px; border: 1px solid #e5e7eb; }
+        h1 { margin: 0 0 8px; font-size: 26px; }
+        p { margin: 0 0 18px; color: #4b5563; }
+        label { display: block; margin: 12px 0 6px; font-size: 14px; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; font-size: 14px; box-sizing: border-box; }
+        textarea { min-height: 100px; resize: vertical; }
+        .error { color: #b91c1c; font-size: 12px; margin-top: 4px; }
+        button { margin-top: 16px; background: #111827; color: #fff; border: none; padding: 11px 16px; cursor: pointer; }
+        .status { margin-top: 18px; padding: 12px; border: 1px solid; font-size: 14px; }
+        .ok { border-color: #15803d; color: #166534; background: #f0fdf4; }
+        .bad { border-color: #b91c1c; color: #991b1b; background: #fef2f2; }
+        code { background: #f3f4f6; padding: 1px 5px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Lead Intake</h1>
+    <p>Submit a prospect and auto-run enrichment, report generation, and email dispatch.</p>
+
+    <form method="post" th:action="@{/submit-form}" th:object="${lead}">
+        <label for="name">Name</label>
+        <input id="name" type="text" th:field="*{name}" placeholder="Jane Doe">
+        <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+
+        <label for="email">Email</label>
+        <input id="email" type="email" th:field="*{email}" placeholder="jane@company.com">
+        <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+
+        <label for="companyName">Company Name</label>
+        <input id="companyName" type="text" th:field="*{companyName}" placeholder="Acme Labs">
+        <div class="error" th:if="${#fields.hasErrors('companyName')}" th:errors="*{companyName}"></div>
+
+        <label for="companyWebsite">Company Website</label>
+        <input id="companyWebsite" type="text" th:field="*{companyWebsite}" placeholder="acme.com">
+        <div class="error" th:if="${#fields.hasErrors('companyWebsite')}" th:errors="*{companyWebsite}"></div>
+
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes" th:field="*{notes}" placeholder="Any context or goals"></textarea>
+
+        <button type="submit">Run Automated Workflow</button>
+    </form>
+
+    <div th:if="${status}" class="status" th:classappend="${status == 'success'} ? ' ok' : ' bad'">
+        <div><strong th:text="${status == 'success'} ? 'Workflow Completed' : 'Workflow Failed'"></strong></div>
+        <div th:text="${message}"></div>
+        <div th:if="${reportPath != null and !#strings.isEmpty(reportPath)}">Report: <code th:text="${reportPath}"></code></div>
+    </div>
+</div>
+</body>
+</html>
